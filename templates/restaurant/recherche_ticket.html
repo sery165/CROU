@@ -1,0 +1,51 @@
+{% extends 'restaurant/base.html' %}
+
+{% block title %}Validation Ticket — CROU{% endblock %}
+
+{% block content %}
+<div class="section">
+  <div class="search-box">
+    <div style="font-size:3rem; margin-bottom:0.5rem;">🔍</div>
+    <h2>Validation du Ticket</h2>
+    <p>Saisissez le numéro de ticket présenté par l'étudiant au comptoir.</p>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="search-input-group">
+        <input
+          type="text"
+          name="numero"
+          placeholder="Ex: A1B2C3D4..."
+          required
+          autofocus
+        />
+        <button type="submit">🔍 Rechercher</button>
+      </div>
+    </form>
+  </div>
+
+  {% if ticket %}
+  <div class="ticket-result" style="max-width:600px; margin: 2rem auto;">
+    <div style="font-size:2.5rem;">✅</div>
+    <h3 style="font-weight:700; margin:0.5rem 0;">Ticket Trouvé !</h3>
+    <div class="big-number">{{ ticket.get_short_numero }}</div>
+    <div style="background:var(--gray-50); border-radius:var(--radius-sm); padding:1rem; margin:1rem 0; text-align:left;">
+      <p><strong>Étudiant :</strong> {{ ticket.etudiant.get_full_name|default:ticket.etudiant.username }}</p>
+      <p><strong>Repas :</strong> {{ ticket.menu.titre }}</p>
+      <p><strong>Acheté le :</strong> {{ ticket.date_achat|date:"d/m/Y à H:i" }}</p>
+      <p><strong>Prix :</strong> {{ ticket.prix_paye }} FCFA</p>
+    </div>
+
+    <form method="post" action="{% url 'valider_ticket' ticket.id %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-success btn-lg" style="width:100%; justify-content:center;">
+        ✅ Valider et marquer comme utilisé
+      </button>
+    </form>
+    <p style="font-size:0.8rem; color:var(--gray-500); margin-top:0.8rem;">
+      ⚠️ Cette action supprime définitivement le ticket du système.
+    </p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

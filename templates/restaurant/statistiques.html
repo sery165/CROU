@@ -1,0 +1,84 @@
+{% extends 'restaurant/base.html' %}
+
+{% block title %}Statistiques — CROU{% endblock %}
+
+{% block content %}
+<div class="section">
+  <h2 class="section-title">Tableau de <span>Bord</span></h2>
+  <p class="section-subtitle">Statistiques et suivi de la restauration universitaire</p>
+
+  <!-- STATS CARDS -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-number">{{ tickets_jour }}</div>
+      <div class="stat-label">🎫 Tickets aujourd'hui</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">{{ tickets_semaine }}</div>
+      <div class="stat-label">📅 Cette semaine</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">{{ tickets_mois }}</div>
+      <div class="stat-label">📆 Ce mois</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">{{ revenus_jour|floatformat:0 }}</div>
+      <div class="stat-label">💰 Revenus du jour (FCFA)</div>
+    </div>
+  </div>
+
+  <!-- MENUS POPULAIRES -->
+  <div class="card" style="margin-top:2rem;">
+    <div class="card-header">🏆 Repas les Plus Demandés</div>
+    <div class="card-body" style="padding:0;">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Repas</th>
+              <th>Catégorie</th>
+              <th>Prix</th>
+              <th>Tickets vendus</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for menu in menus_populaires %}
+            <tr>
+              <td><strong style="color:var(--orange-primary);">{{ forloop.counter }}</strong></td>
+              <td><strong>{{ menu.titre }}</strong></td>
+              <td>{{ menu.categorie }}</td>
+              <td>{{ menu.prix }} FCFA</td>
+              <td>
+                <span style="background:var(--orange-pale); color:var(--orange-dark); padding:3px 12px; border-radius:50px; font-weight:700; font-size:0.9rem;">
+                  {{ menu.nb_tickets }}
+                </span>
+              </td>
+              <td>
+                {% if menu.disponible %}
+                  <span class="badge badge-success">✅ Disponible</span>
+                {% else %}
+                  <span class="badge badge-danger">❌ Épuisé</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6" style="text-align:center; color:var(--gray-500); padding:2rem;">
+                Aucune donnée disponible
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:1.5rem; display:flex; gap:1rem;">
+    <a href="{% url 'gestion_menus' %}" class="btn btn-outline">⚙️ Gérer les menus</a>
+    <a href="{% url 'recherche_ticket' %}" class="btn btn-primary">🔍 Valider un ticket</a>
+  </div>
+</div>
+{% endblock %}

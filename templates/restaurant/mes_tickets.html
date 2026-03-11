@@ -1,0 +1,39 @@
+{% extends 'restaurant/base.html' %}
+
+{% block title %}Mes Tickets — CROU{% endblock %}
+
+{% block content %}
+<div class="section">
+  <h2 class="section-title">Mes <span>Tickets</span></h2>
+  <p class="section-subtitle">Vos tickets actifs — présentez le numéro au comptoir</p>
+
+  {% if tickets %}
+    {% for ticket in tickets %}
+    <div class="ticket-card">
+      <div class="ticket-numero">
+        <p class="ticket-numero-label">Numéro de ticket</p>
+        <p class="ticket-numero-value">{{ ticket.get_short_numero }}</p>
+      </div>
+      <div class="ticket-info" style="flex:1;">
+        <h4>{{ ticket.menu.titre }}</h4>
+        <p>{{ ticket.menu.description|truncatechars:80 }}</p>
+        <p style="margin-top:6px;">
+          <span class="badge badge-orange">🗓️ Acheté le {{ ticket.date_achat|date:"d/m/Y à H:i" }}</span>
+          <span class="badge badge-success" style="margin-left:8px;">✅ Actif</span>
+        </p>
+      </div>
+      <div style="text-align:right;">
+        <p style="font-size:1.3rem; font-weight:800; color:var(--orange-primary);">{{ ticket.prix_paye }} FCFA</p>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div style="text-align:center; padding:4rem; background:var(--white); border-radius:var(--radius); box-shadow:var(--shadow-sm);">
+      <div style="font-size:4rem; margin-bottom:1rem;">🎫</div>
+      <h3 style="color:var(--gray-500);">Vous n'avez aucun ticket actif.</h3>
+      <p style="color:var(--gray-500); margin-top:0.5rem; margin-bottom:1.5rem;">Achetez un ticket pour accéder au restaurant.</p>
+      <a href="{% url 'liste_menus' %}" class="btn btn-primary">🍛 Voir les menus</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

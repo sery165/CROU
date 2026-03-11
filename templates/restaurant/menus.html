@@ -1,0 +1,109 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Menus — CROU{% endblock %}
+
+{% block content %}
+<div class="section">
+  <h2 class="section-title">Tous les <span>Menus</span></h2>
+  <p class="section-subtitle">Menus disponibles et disponibilités en temps réel</p>
+
+  <div class="menu-grid">
+    {% for menu in menus %}
+    <div class="menu-card">
+      <div class="menu-card-img">
+        {% if menu.image %}
+          <img src="{{ menu.image.url }}" alt="{{ menu.titre }}"/>
+        {% else %}
+          🍲
+        {% endif %}
+        <span class="menu-badge">{{ menu.categorie }}</span>
+      </div>
+
+      <div class="menu-card-body">
+        <h3 class="menu-card-title">{{ menu.titre }}</h3>
+        <p class="menu-card-desc">{{ menu.description }}</p>
+        <p style="font-size:0.8rem; color:var(--gray-500); margin-bottom:0.8rem;">
+          📅 {{ menu.date|date:"d/m/Y" }}
+        </p>
+
+        <!-- ✅ BADGE STATUT NOURRITURE visible par les étudiants -->
+        <div style="margin-bottom:0.8rem;">
+          {% if menu.statut_nourriture == 'prete' %}
+            <span class="badge-nourriture badge-prete">🍽️ La nourriture est prête !</span>
+          {% elif menu.statut_nourriture == 'terminee' %}
+            <span class="badge-nourriture badge-terminee">🚫 La nourriture est terminée</span>
+          {% else %}
+            <span class="badge-nourriture badge-attente">⏳ En préparation</span>
+          {% endif %}
+        </div>
+
+        <div class="menu-card-footer">
+          <span class="menu-prix">{{ menu.prix }} FCFA</span>
+          <p class="menu-dispo">
+            <span class="dispo-dot {% if menu.disponible %}available{% else %}unavailable{% endif %}"></span>
+            {% if menu.disponible %}{{ menu.quantite_disponible }} restant(s){% else %}Épuisé{% endif %}
+          </p>
+        </div>
+
+        <div style="margin-top:1rem;">
+          {% if user.is_authenticated and menu.disponible %}
+            <a href="{% url 'acheter_ticket' menu.id %}" class="btn btn-primary"
+               style="width:100%; justify-content:center;">
+              🎫 Acheter — {{ menu.prix }} FCFA
+            </a>
+          {% elif not user.is_authenticated %}
+            <a href="{% url 'connexion' %}" class="btn btn-outline"
+               style="width:100%; justify-content:center;">
+              🔐 Connexion requise
+            </a>
+          {% else %}
+            <button class="btn" style="width:100%; justify-content:center;
+              background:var(--gray-100); color:var(--gray-500); cursor:not-allowed;">
+              ❌ Non disponible
+            </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% empty %}
+      <div style="grid-column:1/-1; text-align:center; padding:4rem;
+                  background:var(--white); border-radius:var(--radius);">
+        <div style="font-size:4rem;">🍽️</div>
+        <p style="color:var(--gray-500); margin-top:1rem;">Aucun menu disponible actuellement.</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<style>
+  .badge-nourriture {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .badge-attente {
+    background: #fff7ed;
+    color: #c2410c;
+    border: 1.5px solid #fed7aa;
+  }
+  .badge-prete {
+    background: #f0fdf4;
+    color: #15803d;
+    border: 1.5px solid #bbf7d0;
+    animation: glow-green 1.8s ease-in-out infinite;
+  }
+  .badge-terminee {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1.5px solid #fecaca;
+  }
+  @keyframes glow-green {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+    50%       { box-shadow: 0 0 8px 3px rgba(34,197,94,0.25); }
+  }
+</style>
+
+{% endblock %}

@@ -1,0 +1,196 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Acheter un Ticket — CROU{% endblock %}
+
+{% block content %}
+<style>
+  /* ✅ CORRECTION : le CSS global a .ticket-card { display:flex }
+     On écrase ça ici pour notre page d'achat */
+  .achat-page-wrap {
+    max-width: 480px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+  }
+
+  .achat-ticket-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.10);
+    overflow: hidden;
+    /* ✅ Annuler le flex du CSS global */
+    display: block !important;
+    flex-direction: unset !important;
+    border-left: none !important;
+    gap: unset !important;
+    align-items: unset !important;
+    padding: 0 !important;
+  }
+
+  .achat-ticket-header {
+    background: linear-gradient(135deg, #FF8200, #ff6600);
+    color: white;
+    padding: 2rem;
+    text-align: center;
+    display: block;
+  }
+  .achat-ticket-header h3 { font-size: 1.4rem; font-weight: 900; margin: 0 0 0.4rem; }
+  .achat-ticket-prix { font-size: 3rem; font-weight: 900; margin: 1rem 0 0.3rem; display: block; }
+
+  .achat-ticket-body { padding: 1.8rem; display: block; }
+
+  .achat-section-label {
+    display: block; font-size: 0.82rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .06em;
+    color: #888; margin-bottom: 1rem;
+  }
+
+  .achat-qty-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff8f0;
+    border: 2px solid #ffe5c8;
+    border-radius: 14px;
+    padding: 1rem 1.5rem;
+    margin-bottom: 1.2rem;
+  }
+  .achat-qty-label { font-weight: 700; color: #555; }
+  .achat-qty-controls { display: flex; align-items: center; gap: 16px; }
+  .achat-qty-btn {
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 2px solid #FF8200; background: white;
+    color: #FF8200; font-size: 1.5rem; font-weight: 700;
+    cursor: pointer; display: flex;
+    align-items: center; justify-content: center;
+    transition: all 0.2s; flex-shrink: 0;
+  }
+  .achat-qty-btn:hover { background: #FF8200; color: white; }
+  .achat-qty-value { font-size: 1.6rem; font-weight: 900; min-width: 35px; text-align: center; }
+
+  .achat-total-box {
+    background: linear-gradient(135deg, #FF8200, #ff6600);
+    color: white; border-radius: 14px;
+    padding: 1.2rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+  .achat-total-montant { font-size: 2.2rem; font-weight: 900; }
+
+  .achat-ops { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .achat-op-badge {
+    padding: 5px 12px; border-radius: 20px;
+    font-size: 0.78rem; font-weight: 700; color: white; display: inline-block;
+  }
+
+  .achat-btn-payer {
+    width: 100%;
+    padding: 18px; border-radius: 14px; border: none;
+    background: linear-gradient(135deg, #FF8200, #ff6600);
+    color: white; font-size: 1.05rem; font-weight: 900;
+    cursor: pointer; transition: all 0.2s;
+    box-shadow: 0 4px 15px rgba(255,130,0,0.35);
+    display: block;
+    text-align: center;
+  }
+  .achat-btn-payer:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(255,130,0,0.45); }
+
+  .achat-note {
+    display: block; text-align: center;
+    font-size: 0.75rem; color: #9ca3af; margin-top: 1rem;
+  }
+
+  .achat-form {
+    display: block;
+    width: 100%;
+  }
+</style>
+
+<div class="achat-page-wrap">
+
+  <h2 style="font-size:1.9rem;font-weight:900;color:#1A1A1A;margin-bottom:0.3rem;">
+    🎫 Acheter un <span style="color:#FF6B00;">Ticket</span>
+  </h2>
+  <p style="color:#888;margin-bottom:1.5rem;">Paiement direct via Mobile Money</p>
+
+  <div class="achat-ticket-card">
+
+    <!-- HEADER -->
+    <div class="achat-ticket-header">
+      <h3>🍽️ Ticket Cantine CROU</h3>
+      <p style="opacity:0.85;margin:0;">Accès au restaurant universitaire</p>
+      <div class="achat-ticket-prix">{{ prix }} FCFA</div>
+      <p style="font-size:0.82rem;opacity:0.75;margin:0;">par ticket</p>
+    </div>
+
+    <!-- BODY -->
+    <div class="achat-ticket-body">
+
+      <!-- QUANTITÉ -->
+      <span class="achat-section-label">1️⃣ Nombre de tickets</span>
+      <div class="achat-qty-section">
+        <span class="achat-qty-label">Combien ?</span>
+        <div class="achat-qty-controls">
+          <button type="button" class="achat-qty-btn" onclick="changeQty(-1)">−</button>
+          <span class="achat-qty-value" id="qty-val">1</span>
+          <button type="button" class="achat-qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+      </div>
+
+      <!-- TOTAL -->
+      <div class="achat-total-box">
+        <div>
+          <div style="font-size:0.85rem;opacity:0.85;">Total à payer</div>
+          <div class="achat-total-montant" id="total-affiche">{{ prix }} FCFA</div>
+        </div>
+        <div style="font-size:2.5rem;line-height:1;">🧾</div>
+      </div>
+
+      <!-- OPÉRATEURS -->
+      <span class="achat-section-label">2️⃣ Opérateurs acceptés</span>
+      <div class="achat-ops">
+        <span class="achat-op-badge" style="background:#FF6600;">Orange Money</span>
+        <span class="achat-op-badge" style="background:#FFC107;color:#000;">MTN Money</span>
+        <span class="achat-op-badge" style="background:#0066CC;">Moov Money</span>
+        <span class="achat-op-badge" style="background:#1A9BDB;">Wave</span>
+        <span class="achat-op-badge" style="background:#6b7280;">Carte</span>
+      </div>
+
+      <!-- FORMULAIRE -->
+      <form method="post" action="{% url 'initier_paiement_ticket' %}" class="achat-form">
+        {% csrf_token %}
+        <input type="hidden" name="quantite" id="input-qty" value="1"/>
+        <button type="submit" class="achat-btn-payer" id="btn-payer">
+          💳 Payer {{ prix }} FCFA via CinetPay
+        </button>
+      </form>
+
+      <span class="achat-note">
+        🔒 Vous serez redirigé vers la page sécurisée <strong>CinetPay</strong>
+      </span>
+
+    </div>
+  </div>
+
+  <a href="{% url 'accueil' %}" class="btn btn-outline"
+     style="width:100%;justify-content:center;display:flex;margin-top:1rem;">
+    ← Retour à l'accueil
+  </a>
+
+</div>
+
+<script>
+  let qty = 1;
+  const PRIX = {{ prix }};
+
+  function changeQty(delta) {
+    qty = Math.max(1, Math.min(20, qty + delta));
+    const total = qty * PRIX;
+    document.getElementById('qty-val').textContent = qty;
+    document.getElementById('input-qty').value = qty;
+    document.getElementById('total-affiche').textContent = total.toLocaleString('fr-FR') + ' FCFA';
+    document.getElementById('btn-payer').textContent = '💳 Payer ' + total.toLocaleString('fr-FR') + ' FCFA via CinetPay';
+  }
+</script>
+
+{% endblock %}

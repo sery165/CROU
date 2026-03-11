@@ -1,0 +1,69 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}CROU — Restauration Universitaire{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽️</text></svg>">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="{% url 'accueil' %}" class="navbar-brand">
+      <div class="navbar-logo">🍽️</div>
+      <div class="navbar-title">
+        CROU
+        <span>Restauration Universitaire</span>
+      </div>
+    </a>
+
+    <ul class="navbar-nav">
+      <li><a href="{% url 'accueil' %}">🏠 Accueil</a></li>
+      <li><a href="{% url 'liste_menus' %}">🍛 Menus</a></li>
+      {% if user.is_authenticated %}
+        <li><a href="{% url 'acheter_direct' %}">🛒 Acheter un Ticket</a></li>
+        <li><a href="{% url 'mes_tickets' %}">🎫 Mes Tickets</a></li>
+        {% if user.is_staff %}
+          <li><a href="{% url 'gestion_menus' %}">⚙️ Gestion</a></li>
+          <li><a href="{% url 'recherche_ticket' %}">🔍 Validation</a></li>
+          <li><a href="{% url 'statistiques' %}">📊 Stats</a></li>
+        {% endif %}
+        <li>
+          <a href="{% url 'deconnexion' %}" class="btn-nav-login">
+            👋 {{ user.username }}
+          </a>
+        </li>
+      {% else %}
+        <li>
+          <a href="{% url 'connexion' %}" class="btn-nav-login">🔐 Connexion</a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  <!-- MESSAGES -->
+  {% if messages %}
+    <div style="max-width:1200px; margin:1rem auto; padding:0 2rem;">
+      {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}error{% elif message.tags == 'success' %}success{% else %}info{% endif %}">
+          {% if message.tags == 'success' %}✅{% elif message.tags == 'error' %}❌{% else %}ℹ️{% endif %}
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- CONTENT -->
+  {% block content %}{% endblock %}
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2025 <strong>CROU</strong> — Plateforme de Restauration Universitaire · Groupe 3 MIAGE1</p>
+    <p style="margin-top:0.5rem; font-size:0.75rem; opacity:0.6;">Développé avec Django · Thème Orange & Blanc</p>
+  </footer>
+
+</body>
+</html>

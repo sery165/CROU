@@ -1,0 +1,192 @@
+{% extends 'restaurant/base.html' %}
+
+{% block title %}Gestion des Menus — CROU{% endblock %}
+
+{% block content %}
+<div class="section">
+  <h2 class="section-title">Gestion des <span>Menus</span></h2>
+  <p class="section-subtitle">Publiez et gérez les menus quotidiens</p>
+
+  <div style="display:grid; grid-template-columns:1fr 1.5fr; gap:2rem; align-items:start;">
+
+    <!-- FORM AJOUT -->
+    <div class="card">
+      <div class="card-header">➕ Ajouter un Menu</div>
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="form-group">
+              <label class="form-label">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}
+                <p style="color:var(--danger); font-size:0.8rem; margin-top:4px;">{{ field.errors|join:", " }}</p>
+              {% endif %}
+            </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">
+            ✅ Publier le Menu
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- LISTE MENUS -->
+    <div>
+      <h3 style="font-weight:700; margin-bottom:1rem;">📋 Menus Existants</h3>
+      {% for menu in menus %}
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-body" style="display:flex; justify-content:space-between; align-items:center; padding:1rem 1.5rem;">
+          <div>
+            <h4 style="font-weight:700;">{{ menu.titre }}</h4>
+            <p style="font-size:0.82rem; color:var(--gray-500);">{{ menu.categorie }} · {{ menu.prix }} FCFA · {{ menu.quantite_disponible }} restant(s)</p>
+            <p style="font-size:0.8rem; color:var(--gray-500);">📅 {{ menu.date|date:"d/m/Y" }}</p>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
+            {% if menu.disponible %}
+              <span class="badge badge-success">✅ Disponible</span>
+            {% else %}
+              <span class="badge badge-danger">❌ Épuisé</span>
+            {% endif %}
+
+            <a href="{% url 'toggle_disponibilite' menu.id %}" class="btn btn-outline btn-sm">
+              {% if menu.disponible %}⏸️ Désactiver{% else %}▶️ Activer{% endif %}
+            </a>
+
+            <!-- ✅ BOUTON STATUT NOURRITURE (toggle : En attente → Prête → Terminée) -->
+            <button
+              class="btn-food-status"
+              data-menu-id="{{ menu.id }}"
+              data-state="{{ menu.statut_nourriture|default:'attente' }}"
+              onclick="toggleFoodStatus(this)"
+            >
+              {% if menu.statut_nourriture == 'prete' %}
+                🍽️ Nourriture Prête
+              {% elif menu.statut_nourriture == 'terminee' %}
+                ✅ Nourriture Terminée
+              {% else %}
+                ⏳ En attente
+              {% endif %}
+            </button>
+
+          </div>
+        </div>
+      </div>
+      {% empty %}
+        <div style="text-align:center; padding:3rem; background:var(--white); border-radius:var(--radius);">
+          <p style="color:var(--gray-500);">Aucun menu pour l'instant.</p>
+        </div>
+      {% endfor %}
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== STYLES DU BOUTON ===== -->
+<style>
+  .btn-food-status {
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.82rem;
+    transition: all 0.3s ease;
+    outline: none;
+    min-width: 180px;
+    text-align: center;
+  }
+
+  /* État : En attente (orange) */
+  .btn-food-status[data-state="attente"] {
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    color: white;
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35);
+  }
+
+  /* État : Prête (vert) */
+  .btn-food-status[data-state="prete"] {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: white;
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.35);
+  }
+
+  /* État : Terminée (gris foncé) */
+  .btn-food-status[data-state="terminee"] {
+    background: linear-gradient(135deg, #6b7280, #4b5563);
+    color: white;
+    box-shadow: 0 4px 12px rgba(107, 114, 128, 0.35);
+  }
+
+  .btn-food-status:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+  }
+
+  .btn-food-status:active {
+    transform: scale(0.97);
+  }
+
+  @keyframes pulse-once {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+  .btn-food-status.pulsing {
+    animation: pulse-once 0.3s ease;
+  }
+</style>
+
+<!-- ===== SCRIPT DU BOUTON ===== -->
+<script>
+  function toggleFoodStatus(btn) {
+    const currentState = btn.getAttribute('data-state');
+    let newState, newLabel;
+
+    if (currentState === 'attente') {
+      newState = 'prete';
+      newLabel = '🍽️ Nourriture Prête';
+    } else if (currentState === 'prete') {
+      newState = 'terminee';
+      newLabel = '✅ Nourriture Terminée';
+    } else {
+      newState = 'attente';
+      newLabel = '⏳ En attente';
+    }
+
+    btn.setAttribute('data-state', newState);
+    btn.textContent = newLabel;
+
+    btn.classList.add('pulsing');
+    btn.addEventListener('animationend', () => btn.classList.remove('pulsing'), { once: true });
+
+    // Envoi AJAX au serveur pour persister le statut
+    const menuId = btn.getAttribute('data-menu-id');
+    fetch(`/restaurant/menu/${menuId}/toggle-nourriture/`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCookie('csrftoken'),
+      },
+      body: JSON.stringify({ etat: newState }),
+    }).catch(() => {
+      // Silencieux si l'URL n'existe pas encore
+    });
+  }
+
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      for (const cookie of document.cookie.split(';')) {
+        const c = cookie.trim();
+        if (c.startsWith(name + '=')) {
+          cookieValue = decodeURIComponent(c.slice(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+</script>
+
+{% endblock %}
